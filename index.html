@@ -42,7 +42,6 @@
             <li><a href="#experience">Experience</a></li>
             <li><a href="#activities">Activities</a></li>
             <li><a href="#about">About</a></li>
-            <li><a href="#visitors">Visitors</a></li>
           </ul>
         </nav>
 
@@ -337,47 +336,37 @@
       </div>
     </section>
 
-    <!-- ==========================================================
-         VISITORS: total views and a map of visitor locations
-         Powered by MapMyVisitors (free):
-         1. Go to https://mapmyvisitors.com and sign up with your email
-         2. Add your website address and choose the "Map" widget
-            (tip: pick colours that suit both light and dark mode)
-         3. Copy the code they give you (it starts with <script ...)
-         4. Paste it between the two "PASTE" lines below
-         The "map will appear here" message hides itself automatically.
-         ========================================================== -->
-    <section id="visitors">
-      <div class="container">
-        <h2>Visitors</h2>
-        <p class="visitors-intro">
-          Thank you to everyone who has stopped by. Here is where visitors to this page have come from around the world.
-        </p>
-
-        <div class="visitor-card">
-          <div class="visitor-map" id="visitor-map">
-            <!-- PASTE YOUR MAPMYVISITORS CODE BELOW THIS LINE -->
-            <script type="text/javascript" id="mmvst_globe" src="//mapmyvisitors.com/globe.js?d=51pyEkPGR8fV6ByxI8ahZAZhkBi4vNCiHvE5QXAzds8"></script>
-
-            <!-- PASTE YOUR MAPMYVISITORS CODE ABOVE THIS LINE -->
-            <div class="visitor-placeholder">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-              <p>The visitor map will appear here soon.</p>
-            </div>
-          </div>
-          <p class="visitor-note">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-4 7-11V5l-7-3-7 3v6c0 7 7 11 7 11z"/></svg>
-            Locations are approximate (city or country level). No personal information is shown.
-          </p>
-        </div>
-      </div>
-    </section>
 
 
   </main>
 
   <footer class="site-footer">
     <div class="container">
+
+      <!-- ==========================================================
+           VISITOR MAP (small widget, total views + locations)
+           Powered by MapMyVisitors (free):
+           1. Go to https://mapmyvisitors.com and sign up with your email
+           2. Add your website address and choose the "Map" widget
+              (choose a small size, e.g. width around 300px)
+           3. Copy the code they give you (it starts with <script ...)
+           4. Paste it between the two "PASTE" lines below
+           The "coming soon" text hides itself automatically.
+           ========================================================== -->
+      <div class="visitor-widget" aria-label="Visitor map">
+        <p class="visitor-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          Visitors from around the world
+        </p>
+        <div class="visitor-map">
+          <!-- PASTE YOUR MAPMYVISITORS CODE BELOW THIS LINE -->
+          <script type="text/javascript" id="mmvst_globe" src="//mapmyvisitors.com/globe.js?d=51pyEkPGR8fV6ByxI8ahZAZhkBi4vNCiHvE5QXAzds8"></script>
+
+          <!-- PASTE YOUR MAPMYVISITORS CODE ABOVE THIS LINE -->
+          <span class="visitor-placeholder">Visitor map coming soon</span>
+        </div>
+      </div>
+
       <p class="footer-note">Thank you for visiting. Have a wonderful day.</p>
       <p>&copy; 2026 Spandan Basu. All rights reserved.</p>
     </div>
