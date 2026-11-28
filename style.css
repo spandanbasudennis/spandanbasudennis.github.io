@@ -1390,6 +1390,94 @@ section.alt .entry::before {
   color: var(--danger);
 }
 
+/* ---------- Visitors (map + total views) ---------- */
+
+.visitors-intro {
+  max-width: 60ch;
+  margin: -0.4em 0 28px;
+  color: var(--muted);
+}
+
+.visitor-card {
+  padding: 22px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px var(--shadow), 0 24px 48px -30px var(--shadow-strong);
+}
+
+.visitor-map {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  overflow: hidden;
+  background: var(--bg-alt);
+  border-radius: var(--radius);
+}
+
+/* Keep the widget inside the card on every screen size */
+.visitor-map > * {
+  max-width: 100% !important;
+}
+
+.visitor-map img,
+.visitor-map canvas,
+.visitor-map iframe {
+  max-width: 100% !important;
+  height: auto;
+}
+
+/* Hides automatically once the MapMyVisitors code is pasted in */
+.visitor-map:has(script) .visitor-placeholder {
+  display: none;
+}
+
+.visitor-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.visitor-placeholder svg {
+  width: 44px;
+  height: 44px;
+  color: var(--gold-soft);
+  animation: spin-slow 24s linear infinite;
+}
+
+.visitor-placeholder p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+.visitor-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.visitor-note svg {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  color: var(--gold-soft);
+}
+
 /* ---------- Footer ---------- */
 
 .site-footer {
@@ -1548,6 +1636,10 @@ section.alt .entry::before {
   .back-to-top {
     right: 16px;
     bottom: 16px;
+  }
+
+  .visitor-card {
+    padding: 12px;
   }
 
   .container {
