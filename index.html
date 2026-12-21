@@ -25,7 +25,7 @@
 </head>
 <body>
 
-  <a class="skip-link" href="#research">Skip to content</a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
   <!-- Background simulation canvas (decorative, drawn by the script near the bottom) -->
   <canvas class="bg-sim" id="bg-sim" aria-hidden="true"></canvas>
@@ -46,6 +46,7 @@
       <div class="header-right">
         <nav id="main-nav" aria-label="Main navigation">
           <ul>
+            <li><a href="#home">Home</a></li>
             <li><a href="#research">Research</a></li>
             <li><a href="#publications">Publications</a></li>
             <li><a href="#education">Education</a></li>
@@ -77,10 +78,16 @@
     </div>
   </header>
 
-  <main>
+  <!--
+    PAGES
+    Each part of the site is shown as its own page. The menu switches pages
+    instead of scrolling. A section belongs to a page through data-page="...".
+    The home page is the introduction plus the quote band.
+  -->
+  <main id="main-content" tabindex="-1">
 
     <!-- Home / Introduction -->
-    <section id="home" class="hero">
+    <section id="home" class="hero" data-page="home" data-title="Home">
       <!-- Soft drifting light in the background (decorative) -->
       <div class="hero-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
 
@@ -92,15 +99,19 @@
             <span id="greeting-text">Hello, and welcome</span>
           </p>
           <h1>Spandan Basu Dennis</h1>
-          <p class="hero-degrees">BSc in Engineering</p>
+          <p class="hero-degrees">
+            <span class="deg">M.Sc. in Engineering <span class="deg-status ongoing">Ongoing</span></span>
+            <span class="deg">B.Sc. in Engineering</span>
+          </p>
           
           <p class="hero-affiliation">
             Department of Computer Science &amp; Engineering<br>
             Rajshahi University of Engineering &amp; Technology
           </p>
-          <p class="hero-tagline">
-            AI Researcher | Engineer | Writer
+          <p class="hero-roles">
+            <span>AI Researcher</span><span class="role-sep" aria-hidden="true"></span><span>Engineer</span><span class="role-sep" aria-hidden="true"></span><span>Writer</span>
           </p>
+
 
           <!-- Profile and contact links -->
           <ul class="hero-links" aria-label="Profiles and contact">
@@ -161,7 +172,7 @@
       The quotes change automatically every few seconds.
       To add or edit quotes, find "var QUOTES" in the script near the bottom of this file.
     -->
-    <section id="inspiration" class="quote-band" aria-label="Quote">
+    <section id="inspiration" class="quote-band" aria-label="Quote" data-page="home">
       <div class="container quote-inner">
         <span class="quote-mark" aria-hidden="true">&ldquo;</span>
         <figure class="quote" id="quote">
@@ -183,7 +194,7 @@
     </section>
 
     <!-- Research: keywords first, then details -->
-    <section id="research">
+    <section id="research" data-page="research" data-title="Research">
       <div class="container prose">
         <h2>Research Interest</h2>
 
@@ -211,7 +222,7 @@
     </section>
 
     <!-- Publications -->
-    <section id="publications" class="alt">
+    <section id="publications" data-page="publications" data-title="Publications">
       <div class="container prose">
         <h2>Publications</h2>
         <ol class="publications">
@@ -241,7 +252,7 @@
     </section>
 
     <!-- Education -->
-    <section id="education">
+    <section id="education" data-page="education" data-title="Education">
       <div class="container">
         <h2>Education</h2>
 
@@ -277,7 +288,7 @@
     </section>
 
     <!-- Experience -->
-    <section id="experience" class="alt">
+    <section id="experience" data-page="experience" data-title="Experience">
       <div class="container">
         <h2>Experience</h2>
 
@@ -293,7 +304,7 @@
     </section>
 
     <!-- Extracurricular Activities -->
-    <section id="activities">
+    <section id="activities" data-page="activities" data-title="Activities">
       <div class="container prose">
         <h2>Extracurricular Activities</h2>
 
@@ -328,7 +339,7 @@
     </section>
 
     <!-- About -->
-    <section id="about" class="alt">
+    <section id="about" data-page="about" data-title="About">
       <div class="container prose">
         <h2>About Me</h2>
         <p>
@@ -357,6 +368,19 @@
       <p>&copy; 2026 Spandan Basu. All rights reserved.</p>
     </div>
   </footer>
+
+  <!-- Quote shown briefly while switching between pages -->
+  <div class="page-transition" id="page-transition" hidden>
+    <div class="pt-inner">
+      <p class="pt-dest" id="pt-dest"></p>
+      <span class="pt-mark" aria-hidden="true">&ldquo;</span>
+      <p class="pt-theme" id="pt-theme"></p>
+      <blockquote class="pt-text" id="pt-text"></blockquote>
+      <p class="pt-author" id="pt-author"></p>
+      <div class="pt-bar" aria-hidden="true"><span id="pt-bar"></span></div>
+      <p class="pt-skip">Click or press any key to skip</p>
+    </div>
+  </div>
 
   <!-- Back-to-top button (appears after scrolling down) -->
   <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
@@ -558,22 +582,137 @@
         if (e.key === "Escape") setMenu(false);
       });
 
-      /* ---------- Highlight the current section in the menu ---------- */
+      /* ---------- Pages: show one section (page) at a time ---------- */
+      var PAGE_ORDER = ["home", "research", "publications", "education", "experience", "activities", "about"];
+      var mainEl = document.getElementById("main-content");
+      var allSections = Array.prototype.slice.call(document.querySelectorAll("main > section[data-page]"));
       var navLinks = {};
       document.querySelectorAll("#main-nav a").forEach(function (a) {
         navLinks[a.getAttribute("href").slice(1)] = a;
       });
-      if ("IntersectionObserver" in window) {
-        var spy = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            Object.keys(navLinks).forEach(function (id) {
-              navLinks[id].classList.toggle("active", id === entry.target.id);
-            });
-          });
-        }, { rootMargin: "-45% 0px -50% 0px" });
-        document.querySelectorAll("main > section[id]").forEach(function (s) { spy.observe(s); });
+      var baseTitle = "Spandan Basu Dennis";
+      var currentPage = null;
+
+      function pageTitle(page) {
+        var sec = document.querySelector('main > section[data-page="' + page + '"][data-title]');
+        return sec ? sec.getAttribute("data-title") : "";
       }
+
+      // "Previous / Next" links at the bottom of every page
+      PAGE_ORDER.forEach(function (page, i) {
+        var pageSecs = allSections.filter(function (sec) { return sec.getAttribute("data-page") === page; });
+        var last = pageSecs[pageSecs.length - 1];
+        if (!last) return;
+        var holder = last.querySelector(".container") || last;
+        var nav = document.createElement("nav");
+        nav.className = "pager";
+        nav.setAttribute("aria-label", "Page navigation");
+        var prev = PAGE_ORDER[i - 1], next = PAGE_ORDER[i + 1];
+        nav.innerHTML =
+          (prev ? '<a class="pager-link prev" href="#' + prev + '"><span class="pager-dir">Previous</span><span class="pager-name">' + pageTitle(prev) + '</span></a>' : '<span></span>') +
+          (next ? '<a class="pager-link next" href="#' + next + '"><span class="pager-dir">Next</span><span class="pager-name">' + pageTitle(next) + '</span></a>' : '');
+        holder.appendChild(nav);
+      });
+
+      function showPage(page, targetId, userAction) {
+        if (PAGE_ORDER.indexOf(page) === -1) page = "home";
+        var changed = page !== currentPage;
+        allSections.forEach(function (sec) {
+          var on = sec.getAttribute("data-page") === page;
+          sec.hidden = !on;
+          if (on && changed && !reduceMotion) {
+            sec.classList.remove("page-enter");
+            void sec.offsetWidth;
+            sec.classList.add("page-enter");
+          }
+        });
+        Object.keys(navLinks).forEach(function (id) {
+          navLinks[id].classList.toggle("active", id === page);
+          if (id === page) navLinks[id].setAttribute("aria-current", "page");
+          else navLinks[id].removeAttribute("aria-current");
+        });
+        document.title = page === "home" ? baseTitle : pageTitle(page) + " \u00b7 " + baseTitle;
+        currentPage = page;
+
+        var target = targetId ? document.getElementById(targetId) : null;
+        var isPageTop = !target || target.getAttribute("data-page") === page && target === allSections.filter(function (x) { return x.getAttribute("data-page") === page; })[0];
+        if (isPageTop) {
+          window.scrollTo(0, 0);
+        } else {
+          target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+        }
+        if (userAction && changed) {
+          // move keyboard / screen-reader focus to the new page's heading
+          var h = document.querySelector('main > section[data-page="' + page + '"] h1, main > section[data-page="' + page + '"] h2');
+          if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+        }
+      }
+
+      /* ---------- Quote shown during page switches ---------- */
+      var pt = document.getElementById("page-transition");
+      var ptBar = document.getElementById("pt-bar");
+      var ptTimer = null, ptPending = null, ptLast = -1;
+
+      function finishTransition() {
+        if (!ptPending) return;
+        clearTimeout(ptTimer);
+        var go = ptPending; ptPending = null;
+        go();                           // switch the page behind the quote
+        pt.classList.remove("is-visible");
+        setTimeout(function () { if (!ptPending) pt.hidden = true; }, 450);
+      }
+
+      function playTransition(page, go) {
+        if (ptPending) { ptPending = go; finishTransition(); return; }
+        var i;
+        do { i = Math.floor(Math.random() * QUOTES.length); } while (QUOTES.length > 1 && i === ptLast);
+        ptLast = i;
+        var q = QUOTES[i];
+        document.getElementById("pt-dest").textContent = pageTitle(page) || "Home";
+        document.getElementById("pt-theme").textContent = q.theme;
+        document.getElementById("pt-text").textContent = q.text;
+        document.getElementById("pt-author").textContent = q.author;
+        // longer quotes stay a little longer
+        var hold = Math.max(1900, Math.min(3200, 1300 + q.text.length * 22));
+        ptPending = go;
+        pt.hidden = false;
+        void pt.offsetWidth;
+        pt.classList.add("is-visible");
+        ptBar.style.transition = "none";
+        ptBar.style.transform = "scaleX(0)";
+        void ptBar.offsetWidth;
+        ptBar.style.transition = "transform " + hold + "ms linear";
+        ptBar.style.transform = "scaleX(1)";
+        ptTimer = setTimeout(finishTransition, hold);
+      }
+
+      pt.addEventListener("click", finishTransition);
+      document.addEventListener("keydown", function (e) {
+        if (ptPending && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); finishTransition(); }
+      });
+
+      function route(userAction) {
+        var id = decodeURIComponent(location.hash.slice(1));
+        if (id === "main-content") { mainEl.focus(); return; }
+        var el = id ? document.getElementById(id) : null;
+        var holder = el ? (el.closest ? el.closest("[data-page]") : null) : null;
+        var page = holder ? holder.getAttribute("data-page") : (PAGE_ORDER.indexOf(id) !== -1 ? id : "home");
+        if (userAction && page !== currentPage && !reduceMotion) {
+          playTransition(page, function () { showPage(page, id, true); });
+        } else {
+          showPage(page, id, userAction);
+        }
+      }
+
+      // Clicking the link of the page you're already on takes you back to its top
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+        if (a && a.getAttribute("href") === location.hash) { e.preventDefault(); route(true); }
+      });
+
+      document.documentElement.classList.add("paged");
+      window.addEventListener("hashchange", function () { route(true); });
+      route(false);
 
       /* ---------- Reading progress + back-to-top ---------- */
       var progress = document.getElementById("scroll-progress");
