@@ -718,8 +718,15 @@
          point-cloud hits and detection boxes with confidences
        - A neural-network graph: nodes, links and signals
          propagating through layers of connections
-       - Security events: an anomaly (red pulse) is detected
-         and then secured (shield + check mark)
+       - Trust & security of autonomous vehicles:
+           * Secure V2V messages (lock packets between cars)
+           * Cyber-attacks on vehicles (red attacker) blocked
+             by a shield around the targeted car
+           * Spoofed / adversarial obstacles in perception,
+             flagged and rejected by the ego car
+           * A safety envelope and live status on the ego car
+           * Intrusion detection in the network (red pulse,
+             then shield + check mark)
        Visitors can pause it with the button at the bottom-left.
        ========================================================== -->
   <script>
@@ -735,6 +742,8 @@
       var roads = [], cars = [], nodes = [], pulses = [], hits = [], events = [];
       var C = {};
       var sweep = 0, pulseClock = 0, eventClock = 2;
+      var msgs = [], attacks = [], shields = [], ghosts = [];
+      var msgClock = 0.5, attackClock = 2.5, ghostClock = 3.5;
       var running = false, rafId = null, last = 0;
 
       /* ---------- helpers ---------- */
@@ -810,11 +819,12 @@
         cars[0].ego = true; cars[0].lane = 1; cars[0].speed = 22; cars[0].s = cars[0].road.total * 0.12;
 
         nodes = [];
-        var count = Math.max(22, Math.min(70, Math.round(W * H / 26000)));
+        var count = Math.max(18, Math.min(55, Math.round(W * H / 32000)));
         for (var k = 0; k < count; k++) {
           nodes.push({ x: rnd(0, W), y: rnd(0, H), vx: rnd(-7, 7), vy: rnd(-7, 7), alert: 0 });
         }
         pulses = []; hits = []; events = [];
+        msgs = []; attacks = []; shields = []; ghosts = [];
       }
 
       function resize() {
@@ -869,7 +879,7 @@
         // Signals travelling through the network
         pulseClock -= dt;
         if (pulseClock <= 0 && nodes.length) {
-          pulseClock = rnd(0.18, 0.4);
+          pulseClock = rnd(0.3, 0.6);
           var a = nodes[(Math.random() * nodes.length) | 0];
           var nb = neighbours(a, 140);
           if (nb.length) pulses.push({ a: a, b: nb[(Math.random() * nb.length) | 0], t: 0, hops: 3 + ((Math.random() * 3) | 0) });
@@ -919,6 +929,238 @@
           events[i].t += dt;
           if (events[i].t >= events[i].dur) events.splice(i, 1);
         }
+
+        updateSecurity(dt);
+      }
+
+      /* ---------- trust & security layer ---------- */
+      function onScreen(p, m) { m = m || 0; return p.x > m && p.x < W - m && p.y > m && p.y < H - m; }
+
+      function updateSecurity(dt) {
+        var i;
+        // 1) Secure, encrypted V2V messages between nearby vehicles
+        msgClock -= dt;
+        if (msgClock <= 0 && cars.length > 1) {
+          msgClock = rnd(0.7, 1.4);
+          var a = cars[(Math.random() * cars.length) | 0], pa = carPose(a);
+          if (onScreen(pa, 10)) {
+            var best = null, bd = 1e9;
+            cars.forEach(function (b) {
+              if (b === a) return;
+              var pb = carPose(b), d = Math.hypot(pb.x - pa.x, pb.y - pa.y);
+              if (d < 280 && d < bd && onScreen(pb, 10)) { bd = d; best = b; }
+            });
+            if (best) msgs.push({ from: a, to: best, t: 0 });
+          }
+        }
+        for (i = msgs.length - 1; i >= 0; i--) {
+          msgs[i].t += dt * 0.9;
+          if (msgs[i].t >= 1.25) msgs.splice(i, 1);
+        }
+
+        // 2) Cyber-attack on a vehicle, blocked by its shield
+        attackClock -= dt;
+        if (attackClock <= 0) {
+          attackClock = rnd(4, 6.5);
+          var visible = cars.filter(function (c) { return onScreen(carPose(c), 40); });
+          if (visible.length) {
+            var target = Math.random() < 0.4 ? cars[0] : visible[(Math.random() * visible.length) | 0];
+            var tp = carPose(target), ang = rnd(0, Math.PI * 2), r = rnd(150, 230);
+            var ax = Math.max(30, Math.min(W - 30, tp.x + Math.cos(ang) * r));
+            var ay = Math.max(30, Math.min(H - 30, tp.y + Math.sin(ang) * r));
+            attacks.push({ x: ax, y: ay, target: target, t: 0, blocked: false });
+          }
+        }
+        for (i = attacks.length - 1; i >= 0; i--) {
+          var at = attacks[i];
+          at.t += dt;
+          if (!at.blocked && at.t >= 1.6) {
+            at.blocked = true;
+            shields.push({ car: at.target, life: 1.6 });
+          }
+          if (at.t >= 3) attacks.splice(i, 1);
+        }
+        for (i = shields.length - 1; i >= 0; i--) {
+          shields[i].life -= dt;
+          if (shields[i].life <= 0) shields.splice(i, 1);
+        }
+
+        // 3) Spoofed / adversarial obstacle in the ego car's perception
+        ghostClock -= dt;
+        if (ghostClock <= 0) {
+          ghostClock = rnd(6, 9);
+          var ego = cars[0];
+          var ahead = rnd(45, 80), side = Math.random() < 0.5 ? -1 : 1;
+          ghosts.push({ ahead: ahead, side: side * rnd(10, 18), t: 0, dur: 3.2 });
+        }
+        for (i = ghosts.length - 1; i >= 0; i--) {
+          ghosts[i].t += dt;
+          if (ghosts[i].t >= ghosts[i].dur) ghosts.splice(i, 1);
+        }
+      }
+
+      function egoUnderThreat() {
+        for (var i = 0; i < ghosts.length; i++) if (ghosts[i].t < 1.4) return true;
+        for (var j = 0; j < attacks.length; j++) if (attacks[j].target === cars[0] && !attacks[j].blocked) return true;
+        return false;
+      }
+
+      function drawLock(x, y, col, a) {
+        ctx.fillStyle = rgba(col, a);
+        ctx.strokeStyle = rgba(col, a);
+        ctx.lineWidth = 1.1;
+        ctx.fillRect(x - 3, y - 0.5, 6, 4.5);
+        ctx.beginPath(); ctx.arc(x, y - 0.5, 2.1, Math.PI, 0); ctx.stroke();
+      }
+
+      function drawHex(x, y, r, col, a, lw) {
+        ctx.strokeStyle = rgba(col, a);
+        ctx.lineWidth = lw || 1.3;
+        ctx.beginPath();
+        for (var k = 0; k < 6; k++) {
+          var ang = Math.PI / 6 + k * Math.PI / 3;
+          var px = x + Math.cos(ang) * r, py = y + Math.sin(ang) * r;
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.stroke();
+      }
+
+      function drawSecurity() {
+        var i;
+        ctx.font = "600 9px Inter, system-ui, sans-serif";
+
+        // Secure V2V messages
+        for (i = 0; i < msgs.length; i++) {
+          var m = msgs[i], pa = carPose(m.from), pb = carPose(m.to);
+          var fadeLink = m.t < 1 ? 1 : 1 - (m.t - 1) / 0.25;
+          ctx.strokeStyle = rgba(C.ok, 0.22 * fadeLink * C.k);
+          ctx.lineWidth = 1;
+          ctx.setLineDash([1.5, 4]);
+          ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+          ctx.setLineDash([]);
+          if (m.t <= 1) {
+            var x = pa.x + (pb.x - pa.x) * m.t, y = pa.y + (pb.y - pa.y) * m.t;
+            ctx.fillStyle = rgba(C.ok, 0.14);
+            ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+            drawLock(x, y, C.ok, 0.85);
+          } else {
+            // delivered + verified tick at the receiver
+            var q = (m.t - 1) / 0.25;
+            ctx.strokeStyle = rgba(C.ok, (1 - q) * 0.8);
+            ctx.beginPath(); ctx.arc(pb.x, pb.y, 9 + q * 6, 0, Math.PI * 2); ctx.stroke();
+          }
+        }
+
+        // Attacks and shields
+        for (i = 0; i < attacks.length; i++) {
+          var at = attacks[i], tp = carPose(at.target);
+          var appear = Math.min(1, at.t / 0.3), vanish = at.t > 2.2 ? Math.max(0, 1 - (at.t - 2.2) / 0.8) : 1;
+          var A = appear * vanish;
+          // attacker node: red diamond with a pulsing ring
+          ctx.strokeStyle = rgba(C.danger, 0.75 * A);
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(at.x, at.y - 6); ctx.lineTo(at.x + 6, at.y); ctx.lineTo(at.x, at.y + 6); ctx.lineTo(at.x - 6, at.y); ctx.closePath();
+          ctx.stroke();
+          ctx.fillStyle = rgba(C.danger, 0.8 * A);
+          ctx.fillRect(at.x - 0.8, at.y - 3, 1.6, 3.6);
+          ctx.fillRect(at.x - 0.8, at.y + 1.6, 1.6, 1.4);
+          var ring = (at.t * 1.2) % 1;
+          ctx.strokeStyle = rgba(C.danger, (1 - ring) * 0.35 * A);
+          ctx.beginPath(); ctx.arc(at.x, at.y, 8 + ring * 14, 0, Math.PI * 2); ctx.stroke();
+          if (at.t < 1.6) {
+            // malicious packet travelling toward the target, stopping at the shield edge
+            var f = at.t / 1.6;
+            var dx = tp.x - at.x, dy = tp.y - at.y, dist = Math.hypot(dx, dy) || 1;
+            var stop = (dist - 16) / dist;
+            var px = at.x + dx * f * stop, py = at.y + dy * f * stop;
+            ctx.strokeStyle = rgba(C.danger, 0.3 * A);
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(at.x, at.y); ctx.lineTo(px, py); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = rgba(C.danger, 0.85);
+            ctx.beginPath(); ctx.arc(px, py, 2.4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = rgba(C.danger, 0.7 * A);
+            ctx.fillText("attack", at.x + 9, at.y - 8);
+          } else {
+            ctx.fillStyle = rgba(C.danger, 0.55 * A);
+            ctx.fillText("attack", at.x + 9, at.y - 8);
+          }
+        }
+        for (i = 0; i < shields.length; i++) {
+          var sh = shields[i], sp = carPose(sh.car), L = sh.life / 1.6;
+          var a2 = (L > 0.8 ? (1 - L) / 0.2 : L / 0.8) * 0.85;
+          ctx.fillStyle = rgba(C.ok, 0.08 * a2);
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, 16, 0, Math.PI * 2); ctx.fill();
+          drawHex(sp.x, sp.y, 17, C.ok, a2, 1.5);
+          ctx.fillStyle = rgba(C.ok, a2);
+          ctx.fillText("blocked", sp.x + 20, sp.y - 12);
+          // spark where the packet was stopped
+          var spark = (1 - L) * 10;
+          ctx.strokeStyle = rgba(C.danger, Math.max(0, L - 0.5));
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, 17 + spark, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        // Ego safety envelope, spoofed obstacles and status
+        var ego = cars[0], ep = carPose(ego), threat = egoUnderThreat();
+        var envCol = threat ? C.danger : C.ok;
+        ctx.save();
+        ctx.translate(ep.x, ep.y);
+        ctx.rotate(ep.a);
+        roundRect(-14, -11, 48, 22, 11);
+        ctx.fillStyle = rgba(envCol, 0.06);
+        ctx.fill();
+        ctx.strokeStyle = rgba(envCol, 0.45);
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        for (i = 0; i < ghosts.length; i++) {
+          var g = ghosts[i];
+          var base = roadAt(ego.road, ego.s + g.ahead * (ego.lane > 0 ? 1 : -1));
+          var gx = base.x + base.nx * (ego.lane * 7 + g.side), gy = base.y + base.ny * (ego.lane * 7 + g.side);
+          var gA = Math.min(1, g.t / 0.25) * (g.t > g.dur - 0.6 ? (g.dur - g.t) / 0.6 : 1);
+          var S = 11;
+          if (g.t < 1.4) {
+            // suspicious detection with injected (fake) points, flickering
+            var flick = 0.6 + 0.4 * Math.sin(g.t * 22);
+            ctx.strokeStyle = rgba(C.danger, 0.7 * gA * flick);
+            ctx.setLineDash([3, 3]);
+            ctx.strokeRect(gx - S, gy - S * 0.7, S * 2, S * 1.4);
+            ctx.setLineDash([]);
+            for (var k = 0; k < 9; k++) {
+              var ox = Math.sin(k * 7.3 + g.t * 9) * 8, oy = Math.cos(k * 4.1 + g.t * 7) * 5;
+              ctx.fillStyle = rgba(C.danger, 0.75 * gA);
+              ctx.fillRect(gx + ox - 0.9, gy + oy - 0.9, 1.8, 1.8);
+            }
+            ctx.fillStyle = rgba(C.danger, 0.8 * gA);
+            ctx.fillText("spoofed object?", gx - S, gy - S - 4);
+          } else {
+            // verified as fake by cross-checking sensors: crossed out and rejected
+            ctx.strokeStyle = rgba(C.muted, 0.6 * gA);
+            ctx.setLineDash([3, 3]);
+            ctx.strokeRect(gx - S, gy - S * 0.7, S * 2, S * 1.4);
+            ctx.setLineDash([]);
+            ctx.strokeStyle = rgba(C.danger, 0.7 * gA);
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(gx - S, gy - S * 0.7); ctx.lineTo(gx + S, gy + S * 0.7);
+            ctx.moveTo(gx + S, gy - S * 0.7); ctx.lineTo(gx - S, gy + S * 0.7);
+            ctx.stroke();
+            ctx.lineWidth = 1;
+            ctx.fillStyle = rgba(C.ok, 0.85 * gA);
+            ctx.fillText("rejected \u00b7 sensor cross-check", gx - S, gy - S - 4);
+          }
+        }
+
+        // Status label under the ego car
+        ctx.font = "600 9px Inter, system-ui, sans-serif";
+        var label = threat ? "\u26a0 anomaly detected" : "\u2713 trusted \u00b7 secure";
+        ctx.fillStyle = rgba(threat ? C.danger : C.ok, 0.9);
+        ctx.fillText(label, ep.x - 26, ep.y + 24);
+        ctx.lineWidth = 1;
       }
 
       /* ---------- draw ---------- */
@@ -1121,6 +1363,7 @@
         drawCars();
         drawLidar();
         drawEvents();
+        drawSecurity();
       }
 
       /* ---------- loop & controls ---------- */
