@@ -534,8 +534,214 @@ section.alt::after {
 section.alt::before { top: 0; }
 section.alt::after { bottom: 0; }
 
-main > section:not(.hero):not(.quote-band) {
-  counter-increment: section;
+/* ---------- Pages (one section shown at a time) ---------- */
+
+main {
+  /* keep the footer near the bottom even on short pages */
+  min-height: calc(100vh - var(--header-height) - 110px);
+}
+
+main:focus {
+  outline: none;
+}
+
+html.paged main > section[hidden] {
+  display: none !important;
+}
+
+.page-enter {
+  animation: page-in 0.6s var(--ease) both;
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Inner pages get a little more room at the top */
+html.paged main > section:not(.hero):not(.quote-band) {
+  padding-top: 72px;
+}
+
+/* Quote overlay shown while switching pages */
+.page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.page-transition[hidden] {
+  display: none;
+}
+
+.page-transition.is-visible {
+  opacity: 1;
+}
+
+.pt-inner {
+  max-width: 720px;
+  transform: translateY(14px);
+  transition: transform 0.6s var(--ease);
+}
+
+.page-transition.is-visible .pt-inner {
+  transform: none;
+}
+
+.pt-dest {
+  margin: 0 0 28px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pt-dest::before {
+  content: "Going to\00a0\00a0";
+  color: var(--muted);
+}
+
+.pt-dest::after {
+  content: "\00a0\00a0\2192";
+  color: var(--gold);
+}
+
+.pt-mark {
+  display: block;
+  height: 52px;
+  font-family: var(--font-heading);
+  font-size: 5.5rem;
+  line-height: 1;
+  color: var(--gold-soft);
+  opacity: 0.6;
+}
+
+.pt-theme {
+  margin: 0 0 14px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.pt-text {
+  margin: 0 auto 18px;
+  max-width: 30ch;
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 3.6vw, 2.3rem);
+  font-style: italic;
+  line-height: 1.38;
+  color: var(--accent);
+  text-wrap: balance;
+}
+
+.pt-author {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.pt-author::before {
+  content: "\2014\00a0";
+  color: var(--gold-soft);
+}
+
+.pt-bar {
+  width: 140px;
+  height: 2px;
+  margin: 30px auto 0;
+  overflow: hidden;
+  background: var(--rule);
+  border-radius: 2px;
+}
+
+.pt-bar span {
+  display: block;
+  height: 100%;
+  background: var(--gold-soft);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.pt-skip {
+  margin: 14px 0 0;
+  font-size: 0.74rem;
+  color: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+
+/* Previous / Next links at the bottom of each page */
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 64px;
+  padding-top: 28px;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+}
+
+.quote-band .pager {
+  margin-top: 48px;
+}
+
+.pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  max-width: 48%;
+  padding: 14px 20px;
+  text-decoration: none;
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px var(--shadow);
+  transition: border-color 0.2s ease, transform 0.2s var(--ease), box-shadow 0.2s ease;
+}
+
+.pager-link:hover {
+  border-color: var(--gold-soft);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -18px var(--shadow-strong);
+}
+
+.pager-link.next {
+  margin-left: auto;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.pager-dir {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.pager-link.prev .pager-dir::before { content: "\2190\00a0\00a0"; }
+.pager-link.next .pager-dir::after { content: "\00a0\00a0\2192"; }
+
+.pager-name {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--accent);
 }
 
 section h2 {
@@ -548,7 +754,7 @@ section h2 {
 
 /* Small numbered eyebrow above each heading: 01, 02, 03 … */
 section h2::before {
-  content: counter(section, decimal-leading-zero);
+  content: "";
   display: block;
   margin-bottom: 10px;
   font-family: var(--font-body);
@@ -557,6 +763,13 @@ section h2::before {
   letter-spacing: 0.22em;
   color: var(--gold);
 }
+
+#research h2::before { content: "01"; }
+#publications h2::before { content: "02"; }
+#education h2::before { content: "03"; }
+#experience h2::before { content: "04"; }
+#activities h2::before { content: "05"; }
+#about h2::before { content: "06"; }
 
 section h2::after {
   content: "";
@@ -644,7 +857,7 @@ section h2::after {
 }
 
 .hero-affiliation {
-  margin: 0 0 34px;
+  margin: 0 0 26px;
   font-size: 1.05rem;
   line-height: 1.7;
   color: var(--muted);
@@ -691,14 +904,45 @@ section h2::after {
   to { transform: scale(1.8); opacity: 0; }
 }
 
-.hero-tagline {
-  max-width: 38ch;
-  margin: 0 0 18px;
+/* Roles: AI Researcher · Engineer · Writer */
+.hero-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 0 0 14px;
   font-family: var(--font-heading);
-  font-size: 1.3rem;
-  font-style: italic;
-  line-height: 1.45;
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
   color: var(--ink);
+}
+
+.role-sep {
+  width: 6px;
+  height: 6px;
+  background: var(--gold-soft);
+  transform: rotate(45deg);
+}
+
+/* Description under the roles */
+.hero-tagline {
+  max-width: 44ch;
+  margin: 0 0 30px;
+  padding-left: 16px;
+  font-family: var(--font-heading);
+  font-size: 1.12rem;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--muted);
+  border-left: 2px solid var(--gold-soft);
+}
+
+.tagline-sep {
+  margin: 0 0.35em;
+  font-style: normal;
+  color: var(--gold-soft);
 }
 
 /* Drifting soft lights behind the hero */
@@ -1499,6 +1743,7 @@ section.alt .entry::before {
 .hero-text > *:nth-child(4) { animation-delay: 0.35s; }
 .hero-text > *:nth-child(5) { animation-delay: 0.45s; }
 .hero-text > *:nth-child(6) { animation-delay: 0.55s; }
+.hero-text > *:nth-child(7) { animation-delay: 0.65s; }
 
 @keyframes rise-in {
   from {
@@ -1591,8 +1836,21 @@ section.alt .entry::before {
     font-size: 1.05rem;
   }
 
+  .hero-roles {
+    font-size: 1.2rem;
+    gap: 4px 12px;
+  }
+
   .hero-tagline {
-    font-size: 1.15rem;
+    font-size: 1.02rem;
+  }
+
+  .pager-link {
+    padding: 12px 14px;
+  }
+
+  .pager-name {
+    font-size: 1rem;
   }
 
   .quote-band {
@@ -1728,6 +1986,14 @@ section.alt .entry::before {
   .publications li {
     box-shadow: none;
     break-inside: avoid;
+  }
+
+  html.paged main > section[hidden] {
+    display: block !important;
+  }
+
+  .pager {
+    display: none !important;
   }
 
   main > section:not(.hero) > .container,
