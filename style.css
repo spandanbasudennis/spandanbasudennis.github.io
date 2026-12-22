@@ -821,7 +821,10 @@ section h2::after {
 
 .hero h1 {
   margin: 0 0 22px;
-  font-size: clamp(2.4rem, 5.4vw, 3.3rem);
+  /* Keep the full name on one line: the size follows the space available
+     next to the photo (about 49px on laptops), never smaller than 2rem */
+  white-space: nowrap;
+  font-size: clamp(2rem, calc((100vw - 380px) / 10.4), 3.05rem);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.025em;
@@ -1857,6 +1860,11 @@ section.alt .entry::before {
 
   .brand {
     font-size: 1.05rem;
+  }
+
+  /* On phones the name uses the full width, so it can be a bit larger */
+  .hero h1 {
+    font-size: min(2.4rem, calc((100vw - 56px) / 10.4));
   }
 
   .hero-roles {
