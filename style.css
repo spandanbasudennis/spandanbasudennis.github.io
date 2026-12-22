@@ -453,58 +453,6 @@ h3 {
   transition: opacity 0.4s ease;
 }
 
-/* Background sound on / off (bottom-left) */
-.sound-toggle {
-  position: fixed;
-  left: 20px;
-  bottom: 20px;
-  z-index: 9;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--card) 80%, transparent);
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  box-shadow: 0 8px 20px -12px var(--shadow-strong);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  cursor: pointer;
-  opacity: 0.8;
-  transition: opacity 0.2s ease, border-color 0.2s ease;
-}
-
-.sound-toggle:hover {
-  opacity: 1;
-  border-color: var(--gold-soft);
-}
-
-.sound-toggle:focus-visible {
-  outline: 2px solid var(--gold-soft);
-  outline-offset: 3px;
-}
-
-.sound-toggle svg {
-  width: 18px;
-  height: 18px;
-}
-
-.sound-toggle .snd-off { display: none; }
-.sound-toggle.is-muted .snd-off { display: inline; }
-.sound-toggle.is-muted .snd-waves { display: none; }
-.sound-toggle.is-muted { color: var(--muted); }
-
-.sound-toggle.is-playing .w1 { animation: snd-wave 2.4s ease-in-out infinite; }
-.sound-toggle.is-playing .w2 { animation: snd-wave 2.4s ease-in-out 0.4s infinite; }
-
-@keyframes snd-wave {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-
 .hero-pager {
   position: relative;
   z-index: 1;
@@ -1959,13 +1907,6 @@ section.alt .entry::before {
     bottom: 16px;
   }
 
-  .sound-toggle {
-    left: 14px;
-    bottom: 14px;
-    width: 38px;
-    height: 38px;
-  }
-
 
   .container {
     padding: 0 22px;
@@ -2056,7 +1997,6 @@ section.alt .entry::before {
   .scroll-progress,
   .back-to-top,
   .quote-band,
-  .sound-toggle,
   .bg-sim,
   .skip-link {
     display: none !important;
