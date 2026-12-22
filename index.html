@@ -30,15 +30,6 @@
   <!-- Background simulation canvas (decorative, drawn by the script near the bottom) -->
   <canvas class="bg-sim" id="bg-sim" aria-hidden="true"></canvas>
 
-  <!-- Background sound on / off -->
-  <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false" aria-label="Mute background sound" title="Mute background sound">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/>
-      <g class="snd-waves"><path class="w1" d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18 7a7 7 0 0 1 0 10"/></g>
-      <g class="snd-off"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g>
-    </svg>
-  </button>
-
 
   <!-- Thin reading-progress bar at the very top -->
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -114,7 +105,7 @@
           <p class="hero-roles">
             <span>AI Researcher</span><span class="role-sep" aria-hidden="true"></span><span>Engineer</span><span class="role-sep" aria-hidden="true"></span><span>Writer</span>
           </p>
-      
+          
 
           <!-- Profile and contact links -->
           <ul class="hero-links" aria-label="Profiles and contact">
@@ -581,7 +572,6 @@
         // longer quotes stay a little longer
         var hold = Math.max(1900, Math.min(3200, 1300 + q.text.length * 22));
         ptPending = go;
-        if (window.SiteSound) window.SiteSound.play("page");
         pt.hidden = false;
         void pt.offsetWidth;
         pt.classList.add("is-visible");
@@ -808,8 +798,6 @@
 
       /* ---------- helpers ---------- */
       function rnd(a, b) { return a + Math.random() * (b - a); }
-      // Sound cue for an event in the scene (played by the ambient sound engine, if on)
-      function sfx(name) { try { if (window.SiteSound) window.SiteSound.play(name); } catch (e) {} }
       function hexToRgb(v) {
         v = (v || "").trim();
         if (v.charAt(0) === "#") {
@@ -960,7 +948,7 @@
           pulseClock = rnd(0.3, 0.6);
           var a = nodes[(Math.random() * nodes.length) | 0];
           var nb = neighbours(a, 140);
-          if (nb.length) { pulses.push({ a: a, b: nb[(Math.random() * nb.length) | 0], t: 0, hops: 3 + ((Math.random() * 3) | 0) }); sfx("pulse"); }
+          if (nb.length) pulses.push({ a: a, b: nb[(Math.random() * nb.length) | 0], t: 0, hops: 3 + ((Math.random() * 3) | 0) });
         }
         for (i = pulses.length - 1; i >= 0; i--) {
           var p = pulses[i];
@@ -977,7 +965,6 @@
         // LiDAR sweep on the ego vehicle
         var prev = sweep;
         sweep = (sweep + dt * 2.4) % (Math.PI * 2);
-        if (sweep < prev) sfx("sweep");
         var ego = cars[0], ep = carPose(ego);
         for (i = 1; i < cars.length; i++) {
           var q = carPose(cars[i]);
@@ -986,7 +973,6 @@
           var ang = (Math.atan2(dy, dx) + Math.PI * 2) % (Math.PI * 2);
           var passed = prev <= sweep ? (ang > prev && ang <= sweep) : (ang > prev || ang <= sweep);
           if (passed) {
-            sfx("ping");
             for (var h = 0; h < 7; h++) {
               hits.push({ car: cars[i], ox: rnd(-8, 8), oy: rnd(-4.5, 4.5), life: 1.4 });
             }
@@ -1004,12 +990,9 @@
           var target = nodes[(Math.random() * nodes.length) | 0];
           target.alert = 2.8;
           events.push({ node: target, t: 0, dur: 2.8 });
-          sfx("intrusion");
         }
         for (i = events.length - 1; i >= 0; i--) {
-          var evBefore = events[i].t;
           events[i].t += dt;
-          if (evBefore < events[i].dur * 0.45 && events[i].t >= events[i].dur * 0.45) sfx("secured");
           if (events[i].t >= events[i].dur) events.splice(i, 1);
         }
 
@@ -1053,9 +1036,7 @@
           });
         }
         for (i = posts.length - 1; i >= 0; i--) {
-          var postBefore = posts[i].t;
           posts[i].t += dt;
-          if (postBefore < 1.4 && posts[i].t >= 1.4) sfx(posts[i].bad ? "post-bad" : "post-safe");
           posts[i].y -= posts[i].vy * dt;
           if (posts[i].y < -posts[i].h - 20) posts.splice(i, 1);
         }
@@ -1076,11 +1057,7 @@
           anomalyClock = rnd(5, 8);
           spikeLeft = 5;
           anomalies.push({ idx: seriesCount, born: simTime });
-          sfx("anomaly");
         }
-        anomalies.forEach(function (a) {
-          if (!a.flagSound && simTime - a.born > 1.1) { a.flagSound = true; sfx("flagged"); }
-        });
         anomalies = anomalies.filter(function (a) { return seriesCount - a.idx < 175; });
       }
 
@@ -1251,9 +1228,7 @@
           }
         }
         for (i = msgs.length - 1; i >= 0; i--) {
-          var msgBefore = msgs[i].t;
           msgs[i].t += dt * 0.9;
-          if (msgBefore < 1 && msgs[i].t >= 1) sfx("msg");
           if (msgs[i].t >= 1.25) msgs.splice(i, 1);
         }
 
@@ -1270,7 +1245,6 @@
             var ay = Math.max(30, Math.min(H - 30, tp.y + Math.sin(ang) * r));
             attacks.push({ x: ax, y: ay, target: target, t: 0, blocked: false,
                            kind: ATTACK_TYPES[(Math.random() * ATTACK_TYPES.length) | 0] });
-            sfx("attack");
           }
         }
         for (i = attacks.length - 1; i >= 0; i--) {
@@ -1278,7 +1252,6 @@
           at.t += dt;
           if (!at.blocked && at.t >= 1.6) {
             at.blocked = true;
-            sfx("blocked");
             shields.push({ car: at.target, life: 1.6 });
           }
           if (at.t >= 3) attacks.splice(i, 1);
@@ -1294,13 +1267,10 @@
           ghostClock = rnd(6, 9);
           var ego = cars[0];
           var ahead = rnd(45, 80), side = Math.random() < 0.5 ? -1 : 1;
-          sfx("spoof");
           ghosts.push({ ahead: ahead, side: side * rnd(10, 18), t: 0, dur: 3.2 });
         }
         for (i = ghosts.length - 1; i >= 0; i--) {
-          var ghostBefore = ghosts[i].t;
           ghosts[i].t += dt;
-          if (ghostBefore < 1.4 && ghosts[i].t >= 1.4) sfx("rejected");
           if (ghosts[i].t >= ghosts[i].dur) ghosts.splice(i, 1);
         }
       }
@@ -1740,243 +1710,6 @@
     })();
   </script>
 
-  <!-- ==========================================================
-       AMBIENT SOUND
-       Generated live in the browser (no audio files). A soft hum
-       plays all the time, with gentle cues that follow the
-       background animation:
-         radar sweep · LiDAR pings · signals in the network
-         secure message delivered · attack (low tone) → blocked (chime)
-         spoofed object → rejected · posts scanned (safe / harmful)
-         time-series anomaly → flagged · page switch
-       Browsers only allow sound after the visitor's first click or
-       key press, so it starts then. The button at the bottom-left
-       mutes / unmutes it, and the choice is remembered.
-       To make everything louder or quieter, change VOLUME below.
-       ========================================================== -->
-  <script>
-    window.SiteSound = (function () {
-      var VOLUME = 0.85;               // overall level, 0 – 1
-      var AC = window.AudioContext || window.webkitAudioContext;
-      var btn = document.getElementById("sound-toggle");
-      var muted = false;
-      try { muted = localStorage.getItem("sound-muted") === "1"; } catch (e) {}
-
-      var c = null, master, sfxBus, reverbSend, noiseBuf, started = false;
-      var lastPlayed = {};
-      var MIN_GAP = { pulse: 0.8, ping: 0.5, sweep: 1.5, msg: 0.6, attack: 1, intrusion: 1, blocked: 0.8,
-                      secured: 0.8, spoof: 1, rejected: 1, "post-safe": 0.8, "post-bad": 0.8,
-                      anomaly: 1, flagged: 1, page: 0.3 };
-      var PENTA = [440, 523.25, 587.33, 659.25, 783.99, 880];
-
-      function makeNoise(ctx, seconds, brown) {
-        var len = Math.floor(ctx.sampleRate * seconds), buf = ctx.createBuffer(1, len, ctx.sampleRate);
-        var d = buf.getChannelData(0), last = 0;
-        for (var i = 0; i < len; i++) {
-          var w = Math.random() * 2 - 1;
-          if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
-        }
-        return buf;
-      }
-
-      function makeImpulse(ctx, seconds, decay) {
-        var len = Math.floor(ctx.sampleRate * seconds), buf = ctx.createBuffer(2, len, ctx.sampleRate);
-        for (var ch = 0; ch < 2; ch++) {
-          var d = buf.getChannelData(ch);
-          for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
-        }
-        return buf;
-      }
-
-      /* Build the whole sound graph on an audio context */
-      function build(ctx) {
-        c = ctx;
-        master = c.createGain(); master.gain.value = 0;
-        var comp = c.createDynamicsCompressor();
-        comp.threshold.value = -24; comp.ratio.value = 4; comp.attack.value = 0.01; comp.release.value = 0.3;
-        master.connect(comp); comp.connect(c.destination);
-
-        var reverb = c.createConvolver(); reverb.buffer = makeImpulse(c, 3.2, 2.6);
-        reverbSend = c.createGain(); reverbSend.gain.value = 0.45;
-        reverbSend.connect(reverb); reverb.connect(master);
-
-        sfxBus = c.createGain(); sfxBus.gain.value = 1;
-        sfxBus.connect(master); sfxBus.connect(reverbSend);
-
-        noiseBuf = makeNoise(c, 2, false);
-
-        // Ambient hum: low, slowly breathing pad (A minor colour)
-        var drone = c.createGain(); drone.gain.value = 0.024;
-        var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 260; lp.Q.value = 0.7;
-        lp.connect(drone); drone.connect(master); drone.connect(reverbSend);
-        [[55, "sawtooth", 0.5], [55.35, "sawtooth", 0.5], [82.41, "triangle", 0.6], [110, "sine", 0.35], [164.81, "sine", 0.12]]
-          .forEach(function (v) {
-            var o = c.createOscillator(), g = c.createGain();
-            o.type = v[1]; o.frequency.value = v[0]; g.gain.value = v[2];
-            o.connect(g); g.connect(lp); o.start();
-          });
-        var lfo = c.createOscillator(), lfoGain = c.createGain();
-        lfo.frequency.value = 0.05; lfoGain.gain.value = 120;
-        lfo.connect(lfoGain); lfoGain.connect(lp.frequency); lfo.start();
-        var breath = c.createOscillator(), breathGain = c.createGain();
-        breath.frequency.value = 0.08; breathGain.gain.value = 0.006;
-        breath.connect(breathGain); breathGain.connect(drone.gain); breath.start();
-
-        // Very faint road / machine rumble
-        var rumble = c.createBufferSource(); rumble.buffer = makeNoise(c, 4, true); rumble.loop = true;
-        var rlp = c.createBiquadFilter(); rlp.type = "lowpass"; rlp.frequency.value = 180;
-        var rg = c.createGain(); rg.gain.value = 0.018;
-        rumble.connect(rlp); rlp.connect(rg); rg.connect(master); rumble.start();
-      }
-
-      function tone(f, at, dur, type, peak, opt) {
-        opt = opt || {};
-        var o = c.createOscillator(), g = c.createGain();
-        o.type = type || "sine";
-        o.frequency.setValueAtTime(f, at);
-        if (opt.glide) o.frequency.exponentialRampToValueAtTime(opt.glide, at + dur * 0.8);
-        g.gain.setValueAtTime(0.0001, at);
-        g.gain.exponentialRampToValueAtTime(peak, at + (opt.attack || 0.01));
-        g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-        var out = g;
-        if (opt.lowpass) {
-          var f2 = c.createBiquadFilter(); f2.type = "lowpass"; f2.frequency.value = opt.lowpass;
-          g.connect(f2); out = f2;
-        }
-        o.connect(g); out.connect(sfxBus);
-        o.start(at); o.stop(at + dur + 0.05);
-      }
-
-      function swell(at, dur, fromHz, toHz, peak) {
-        var src = c.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-        var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.4;
-        bp.frequency.setValueAtTime(fromHz, at);
-        bp.frequency.exponentialRampToValueAtTime(toHz, at + dur);
-        var g = c.createGain();
-        g.gain.setValueAtTime(0.0001, at);
-        g.gain.exponentialRampToValueAtTime(peak, at + dur * 0.45);
-        g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-        src.connect(bp); bp.connect(g); g.connect(sfxBus);
-        src.start(at); src.stop(at + dur + 0.05);
-      }
-
-      /* One function per cue; "t" is the start time */
-      var CUES = {
-        pulse: function (t) {
-          if (Math.random() > 0.55) return;
-          var f = PENTA[(Math.random() * PENTA.length) | 0] * (Math.random() < 0.4 ? 0.5 : 1);
-          tone(f, t, 1.3, "sine", 0.026);
-        },
-        ping: function (t) { tone(1760, t, 0.18, "sine", 0.011); tone(2637, t + 0.03, 0.12, "sine", 0.005); },
-        sweep: function (t) { swell(t, 1.0, 380, 1700, 0.016); },
-        msg: function (t) { tone(659.25, t, 0.5, "triangle", 0.02); tone(880, t + 0.09, 0.6, "triangle", 0.018); },
-        attack: function (t) {
-          tone(196, t, 1.2, "sine", 0.03, { attack: 0.08, lowpass: 900 });
-          tone(207.65, t, 1.2, "sine", 0.024, { attack: 0.08, lowpass: 900 });
-        },
-        intrusion: function (t) {
-          tone(233.08, t, 0.9, "sine", 0.018, { attack: 0.06, lowpass: 900 });
-          tone(246.94, t, 0.9, "sine", 0.015, { attack: 0.06, lowpass: 900 });
-        },
-        blocked: function (t) { [440, 554.37, 659.25].forEach(function (f, i) { tone(f, t + i * 0.07, 0.9, "triangle", 0.02); }); },
-        secured: function (t) { [523.25, 659.25].forEach(function (f, i) { tone(f, t + i * 0.08, 0.8, "sine", 0.016); }); },
-        spoof: function (t) { tone(740, t, 0.35, "triangle", 0.018, { glide: 494 }); },
-        rejected: function (t) { tone(987.77, t, 0.25, "sine", 0.015); tone(1318.5, t + 0.06, 0.3, "sine", 0.012); },
-        "post-safe": function (t) { tone(1174.66, t, 0.22, "sine", 0.011); },
-        "post-bad": function (t) { tone(293.66, t, 0.38, "triangle", 0.018, { lowpass: 1200 }); },
-        anomaly: function (t) { tone(1318.5, t, 0.08, "sine", 0.013); tone(1318.5, t + 0.13, 0.08, "sine", 0.013); },
-        flagged: function (t) { tone(880, t, 0.2, "sine", 0.012); tone(1318.5, t + 0.08, 0.3, "sine", 0.012); },
-        page: function (t) {
-          swell(t, 0.9, 300, 2800, 0.028);
-          [220, 277.18, 329.63].forEach(function (f) { tone(f, t + 0.05, 1.8, "sine", 0.014, { attack: 0.25 }); });
-        }
-      };
-
-      function play(name) {
-        if (!c || muted || c.state !== "running" || !CUES[name]) return;
-        var now = c.currentTime;
-        if (lastPlayed[name] && now - lastPlayed[name] < (MIN_GAP[name] || 0.5)) return;
-        lastPlayed[name] = now;
-        CUES[name](now + 0.02);
-      }
-
-      function fadeTo(v, secs) {
-        var now = c.currentTime;
-        master.gain.cancelScheduledValues(now);
-        master.gain.setValueAtTime(master.gain.value, now);
-        master.gain.linearRampToValueAtTime(v, now + secs);
-      }
-
-      function start() {
-        if (muted || !AC) return;
-        if (!c) { build(new AC()); }
-        started = true;
-        c.resume().then(function () { fadeTo(VOLUME, 3); updateButton(); });
-      }
-
-      function setMuted(m) {
-        muted = m;
-        try { localStorage.setItem("sound-muted", m ? "1" : "0"); } catch (e) {}
-        if (m) {
-          if (c) { fadeTo(0, 0.4); setTimeout(function () { if (muted && c) c.suspend(); }, 450); }
-        } else {
-          start();
-        }
-        updateButton();
-      }
-
-      function updateButton() {
-        if (!btn) return;
-        btn.classList.toggle("is-muted", muted);
-        btn.classList.toggle("is-playing", !muted && !!c && c.state === "running");
-        var label = muted ? "Turn on background sound" : "Mute background sound";
-        btn.setAttribute("aria-label", label);
-        btn.setAttribute("title", label);
-        btn.setAttribute("aria-pressed", muted ? "true" : "false");
-      }
-
-      if (btn) {
-        if (!AC) btn.hidden = true;
-        btn.addEventListener("click", function () { setMuted(!muted); });
-      }
-
-      // Start on the visitor's first interaction (browsers require this)
-      function firstGesture(e) {
-        if (btn && btn.contains(e.target)) return; // the button handles itself
-        if (!started) start();
-        if (started) {
-          ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { document.removeEventListener(ev, firstGesture, true); });
-        }
-      }
-      ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { document.addEventListener(ev, firstGesture, true); });
-
-      // Pause sound while the tab is hidden
-      document.addEventListener("visibilitychange", function () {
-        if (!c) return;
-        if (document.hidden) c.suspend();
-        else if (!muted && started) c.resume();
-      });
-
-      updateButton();
-
-      return {
-        play: play,
-        setMuted: setMuted,
-        // Used only for testing levels offline
-        _render: function (seconds) {
-          var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-          var saved = [c, master, sfxBus, reverbSend, noiseBuf];
-          var off = new OAC(2, Math.floor(44100 * seconds), 44100);
-          build(off);
-          master.gain.value = VOLUME;
-          var names = Object.keys(CUES), i = 0;
-          for (var t = 2; t < seconds - 1.5; t += 0.75) CUES[names[i++ % names.length]](t);
-          c = saved[0]; master = saved[1]; sfxBus = saved[2]; reverbSend = saved[3]; noiseBuf = saved[4];
-          return off.startRendering();
-        }
-      };
-    })();
-  </script>
 
 </body>
 </html>
