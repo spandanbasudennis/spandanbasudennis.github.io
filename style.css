@@ -755,6 +755,7 @@ section h2::before {
   color: var(--gold);
 }
 
+#news h2::before { content: "Latest"; }
 #research h2::before { content: "01"; }
 #publications h2::before { content: "02"; }
 #education h2::before { content: "03"; }
@@ -1413,6 +1414,247 @@ section.alt .entry::before {
   vertical-align: middle;
 }
 
+/* ---------- News & Updates (Home) ---------- */
+
+html.paged main > section.news-section {
+  padding-top: 8px;
+}
+
+.news-intro {
+  margin: -0.6em 0 28px;
+  color: var(--muted);
+}
+
+/* Fixed-height window that the list scrolls through */
+.news-viewport {
+  position: relative;
+  height: 420px;
+  overflow: hidden;
+  border-radius: 12px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 88%, transparent 100%);
+  cursor: default;
+}
+
+.news-viewport:focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 6px;
+}
+
+/* Reduced motion: a normal scrollable box instead */
+.news-viewport.is-static {
+  overflow-y: auto;
+}
+
+.news-track {
+  will-change: transform;
+}
+
+.news-hint {
+  margin-left: 6px;
+  font-size: 0.78rem;
+  color: color-mix(in srgb, var(--muted) 75%, transparent);
+  white-space: nowrap;
+}
+
+.news-hint::before {
+  content: "\00b7\00a0\00a0";
+}
+
+.news-list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* vertical rail behind the icons */
+.news-list::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 117px;
+  width: 1px;
+  background: var(--rule);
+}
+
+.news-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px 44px 1fr;
+  align-items: start;
+  gap: 0 12px;
+  padding: 10px 0;
+}
+
+.news-when {
+  padding-top: 9px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: right;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.news-icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-left: 4px;
+  color: var(--accent);
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  transition: border-color 0.2s ease, transform 0.2s var(--ease);
+}
+
+.news-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.news-item.milestone .news-icon { color: var(--gold); }
+.news-item.teaching .news-icon { color: var(--success); }
+
+.news-item:hover .news-icon {
+  border-color: var(--gold-soft);
+  transform: scale(1.06);
+}
+
+.news-body {
+  padding: 12px 16px;
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  transition: border-color 0.2s ease;
+}
+
+.news-item:hover .news-body {
+  border-color: color-mix(in srgb, var(--gold-soft) 55%, var(--rule));
+}
+
+.news-kind {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.news-item.milestone .news-kind { color: var(--gold); }
+.news-item.teaching .news-kind { color: var(--success); }
+.news-item.research .news-kind { color: var(--accent); }
+
+.news-body p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.news-body strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.news-link {
+  margin-left: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--gold);
+}
+
+.news-link::after {
+  content: "\00a0\2197";
+}
+
+.news-item.is-now .news-when,
+.news-item.is-pending .news-when {
+  padding-top: 7px;
+}
+
+.news-item.is-now .news-when span,
+.news-item.is-now .news-when {
+  color: var(--success);
+}
+
+.news-item.is-now .news-body {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--rule));
+}
+
+.news-item.is-pending .news-when {
+  color: var(--muted);
+  font-size: 0.74rem;
+  white-space: normal;
+}
+
+/* ---------- Teaching (Experience) ---------- */
+
+.teaching-block {
+  margin-top: 18px;
+}
+
+.teaching-summary {
+  margin: 0 0 12px;
+  font-size: 0.97rem;
+}
+
+.course-list {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.course-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.course-name {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.course-type {
+  flex: 0 0 auto;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.teaching-topics-label {
+  margin: 0 0 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.chips.teaching-topics {
+  margin-bottom: 0;
+}
+
+.chips.teaching-topics li {
+  font-size: 0.8rem;
+  padding: 4px 13px;
+}
+
 /* ---------- Research keywords ---------- */
 
 .chips {
@@ -1882,6 +2124,50 @@ section.alt .entry::before {
 
   .pager-link.next {
     grid-column: 2;
+  }
+
+  .news-list::before {
+    left: 17px;
+  }
+
+  .news-viewport {
+    height: 460px;
+  }
+
+  .news-hint {
+    display: block;
+    margin: 4px 0 0;
+  }
+
+  .news-hint::before {
+    content: none;
+  }
+
+  .news-item {
+    grid-template-columns: 36px 1fr;
+    gap: 6px 12px;
+  }
+
+  .news-when {
+    grid-column: 2;
+    grid-row: 1;
+    padding-top: 0;
+    text-align: left;
+  }
+
+  .news-icon {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin-left: 0;
+  }
+
+  .news-body {
+    grid-column: 2;
+  }
+
+  .course-list li {
+    flex-direction: column;
+    gap: 2px;
   }
 
   .pager-home {
