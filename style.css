@@ -1615,13 +1615,37 @@ html.paged main > section.news-section {
   border-top: 1px solid var(--rule);
 }
 
-.course-list li {
+.course-list > li {
+  padding: 14px 2px 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.course-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 16px;
-  padding: 10px 2px;
-  border-bottom: 1px solid var(--rule);
+  margin-bottom: 10px;
+}
+
+/* topic tags under each course */
+.course-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-topics li {
+  padding: 3px 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
 }
 
 .course-name {
@@ -2165,7 +2189,7 @@ html.paged main > section.news-section {
     grid-column: 2;
   }
 
-  .course-list li {
+  .course-head {
     flex-direction: column;
     gap: 2px;
   }
