@@ -1508,6 +1508,8 @@ section.alt .entry::before {
 .hero-bio strong { color: var(--accent); font-weight: 600; }
 .hero-three .profile-photo img,
 .hero-three .monogram { width: 230px; height: 288px; }
+/* keep the photo's frame the same size as the photo (don't stretch to the column) */
+.hero-three .profile-photo { justify-self: start; width: max-content; }
 
 /* Left column: compact News & Updates panel */
 .hero-news {
