@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
   <!-- "?v=" makes browsers load the newest style.css after an update; change the number whenever style.css changes -->
-  <link rel="stylesheet" href="style.css?v=20261225-cv">
+  <link rel="stylesheet" href="style.css?v=20261225-cv2">
 
   <!-- Apply saved / system theme before the page paints (prevents a flash) -->
   <script>
@@ -298,6 +298,19 @@
     </div>
   </footer>
 
+  <!-- Quote shown briefly while switching between pages -->
+  <div class="page-transition" id="page-transition" hidden>
+    <div class="pt-inner">
+      <p class="pt-dest" id="pt-dest"></p>
+      <span class="pt-mark" aria-hidden="true">&ldquo;</span>
+      <p class="pt-theme" id="pt-theme"></p>
+      <blockquote class="pt-text" id="pt-text"></blockquote>
+      <p class="pt-author" id="pt-author"></p>
+      <div class="pt-bar" aria-hidden="true"><span id="pt-bar"></span></div>
+      <p class="pt-skip">Click or press any key to skip</p>
+    </div>
+  </div>
+
   <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
   </button>
@@ -342,6 +355,53 @@
       window.addEventListener("scroll", onScroll, { passive: true });
       onScroll();
       toTop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+      /* ---------- Quote shown when leaving for the main site ---------- */
+      var QUOTES = [
+        { theme: "On curiosity", text: "True knowledge is gained not through rote learning, but through curiosity and the desire to explore.", author: "Sir C.V. Raman" },
+        { theme: "On the road ahead", text: "We can only see a short distance ahead, but we can see plenty there that needs to be done.", author: "Alan Turing" },
+        { theme: "On building", text: "The best way to predict the future is to invent it.", author: "Alan Kay" },
+        { theme: "On wonder", text: "Remember to look up at the stars and not down at your feet.", author: "Stephen Hawking" },
+        { theme: "On understanding", text: "What I cannot create, I do not understand.", author: "Richard Feynman" },
+        { theme: "On courage", text: "Let me not pray to be sheltered from dangers but to be fearless in facing them.", author: "Rabindranath Tagore" },
+        { theme: "On fear and knowledge", text: "Nothing in life is to be feared, it is only to be understood.", author: "Marie Curie" },
+        { theme: "On keeping balance", text: "Life is like riding a bicycle. To keep your balance, you must keep moving.", author: "Albert Einstein" }
+      ];
+      var TITLES = { home: "Home", research: "Research", publications: "Publications", education: "Education",
+                     experience: "Experience", activities: "Activities", about: "About" };
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var pt = document.getElementById("page-transition"), ptBar = document.getElementById("pt-bar");
+      var pending = null, timer = null;
+      function finish() { if (!pending) return; clearTimeout(timer); var url = pending; pending = null; window.location.href = url; }
+      function leaveTo(url) {
+        var hash = (url.split("#")[1] || "home");
+        var q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+        document.getElementById("pt-dest").textContent = TITLES[hash] || "Home";
+        document.getElementById("pt-theme").textContent = q.theme;
+        document.getElementById("pt-text").textContent = q.text;
+        document.getElementById("pt-author").textContent = q.author;
+        var hold = Math.max(1900, Math.min(3200, 1300 + q.text.length * 22));
+        pending = url;
+        pt.hidden = false; void pt.offsetWidth; pt.classList.add("is-visible");
+        ptBar.style.transition = "none"; ptBar.style.transform = "scaleX(0)"; void ptBar.offsetWidth;
+        ptBar.style.transition = "transform " + hold + "ms linear"; ptBar.style.transform = "scaleX(1)";
+        timer = setTimeout(finish, hold);
+      }
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest ? e.target.closest('a[href^="index.html"]') : null;
+        if (!a || reduceMotion || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        setMenu(false);
+        leaveTo(a.getAttribute("href"));
+      });
+      pt.addEventListener("click", finish);
+      document.addEventListener("keydown", function (e) {
+        if (pending && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); finish(); }
+      });
+      window.addEventListener("pageshow", function (e) {
+        if (e.persisted) { pending = null; clearTimeout(timer); pt.classList.remove("is-visible"); pt.hidden = true; }
+      });
+
     })();
   </script>
 
