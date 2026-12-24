@@ -4,21 +4,24 @@
    ========================================================== */
 
 :root {
-  --ink: #14181f;
-  --muted: #5b6573;
-  --accent: #1a2f4f;
-  --accent-dark: #0f1f38;
-  --gold: #8a6a35;          /* text-safe gold */
-  --gold-soft: #c3a06a;     /* decorative gold */
-  --rule: #e4e0d8;
-  --bg: #fbfaf7;
-  --bg-alt: #f3f1ec;
+  /* Sky-blue palette (light mode).
+     --accent is the main sky blue (deep enough to read on a pale background);
+     --gold / --gold-soft are the secondary highlight colours (now cyan / bright sky). */
+  --ink: #0f2533;
+  --muted: #4b6676;
+  --accent: #0277b6;
+  --accent-dark: #025a8a;
+  --gold: #0e7490;          /* secondary text colour (cyan) */
+  --gold-soft: #38bdf8;     /* bright sky blue for lines, dots and decorations */
+  --rule: #d3e8f4;
+  --bg: #f5fbfe;
+  --bg-alt: #eaf5fc;
   --card: #ffffff;
 
-  --header-bg: rgba(251, 250, 247, 0.82);
+  --header-bg: rgba(245, 251, 254, 0.84);
   --on-accent: #ffffff;
-  --shadow: rgba(20, 24, 31, 0.07);
-  --shadow-strong: rgba(20, 24, 31, 0.14);
+  --shadow: rgba(15, 50, 75, 0.07);
+  --shadow-strong: rgba(15, 50, 75, 0.15);
   --danger: #b42318;
   --success: #1e7a46;
 
@@ -35,19 +38,20 @@
 
 /* Dark theme (set by the toggle button) */
 :root[data-theme="dark"] {
-  --ink: #e6e8ec;
-  --muted: #9aa3b1;
-  --accent: #9dbbe3;
-  --accent-dark: #c1d5f0;
-  --gold: #d8b97f;
-  --gold-soft: #b8975c;
-  --rule: #262d38;
-  --bg: #0c1016;
-  --bg-alt: #11161e;
-  --card: #141a23;
+  /* Sky-blue palette (dark mode): light sky blue on a deep blue night background */
+  --ink: #e3f1f9;
+  --muted: #93abbb;
+  --accent: #7dd3fc;
+  --accent-dark: #bae6fd;
+  --gold: #a5f3fc;          /* secondary text colour (pale cyan) */
+  --gold-soft: #38bdf8;     /* bright sky blue for lines, dots and decorations */
+  --rule: #1f3442;
+  --bg: #0a141c;
+  --bg-alt: #0e1b25;
+  --card: #11212d;
 
-  --header-bg: rgba(12, 16, 22, 0.78);
-  --on-accent: #0c1420;
+  --header-bg: rgba(10, 20, 28, 0.8);
+  --on-accent: #04202f;
   --shadow: rgba(0, 0, 0, 0.35);
   --shadow-strong: rgba(0, 0, 0, 0.55);
   --danger: #f97066;
@@ -781,7 +785,7 @@ section h2::after {
   padding: 120px 0 112px;
   background:
     radial-gradient(900px 480px at 85% 10%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
-    radial-gradient(700px 420px at 0% 100%, color-mix(in srgb, var(--gold-soft) 10%, transparent), transparent 70%);
+    radial-gradient(560px 340px at 4% 62%, color-mix(in srgb, var(--gold-soft) 9%, transparent), transparent 70%);
 }
 
 /* Fine dotted texture, fading out toward the bottom */
@@ -998,8 +1002,8 @@ section h2::after {
 }
 
 .hero-orbs span:nth-child(2) {
-  bottom: -140px;
-  left: -60px;
+  bottom: 18%;
+  left: -80px;
   width: 340px;
   height: 340px;
   background: color-mix(in srgb, var(--gold-soft) 28%, transparent);
@@ -1012,7 +1016,7 @@ section h2::after {
   left: 45%;
   width: 220px;
   height: 220px;
-  background: color-mix(in srgb, #7fb3a8 22%, transparent);
+  background: color-mix(in srgb, #7dd3fc 22%, transparent);
   animation-duration: 30s;
   animation-delay: -12s;
 }
@@ -2400,10 +2404,10 @@ html.paged main > section.news-section {
 @media print {
   :root,
   :root[data-theme="dark"] {
-    --ink: #14181f;
-    --muted: #5b6573;
-    --accent: #1a2f4f;
-    --gold: #8a6a35;
+    --ink: #0f2533;
+    --muted: #4b6676;
+    --accent: #0277b6;
+    --gold: #0e7490;
     --rule: #dddddd;
     --bg: #ffffff;
     --bg-alt: #ffffff;
