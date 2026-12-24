@@ -19,6 +19,12 @@
   --card: #ffffff;
 
   --header-bg: rgba(245, 251, 254, 0.84);
+
+  /* Sky backdrop */
+  --sky-top: #cfe9fa;
+  --sky-mid: #e6f4fd;
+  --sky-glow: rgba(255, 252, 238, 0.85);
+  --cloud: rgba(255, 255, 255, 0.92);
   --on-accent: #ffffff;
   --shadow: rgba(15, 50, 75, 0.07);
   --shadow-strong: rgba(15, 50, 75, 0.15);
@@ -51,6 +57,12 @@
   --card: #11212d;
 
   --header-bg: rgba(10, 20, 28, 0.8);
+
+  /* Night sky backdrop */
+  --sky-top: #10283a;
+  --sky-mid: #0c1b26;
+  --sky-glow: rgba(186, 230, 253, 0.10);
+  --cloud: rgba(175, 210, 235, 0.075);
   --on-accent: #04202f;
   --shadow: rgba(0, 0, 0, 0.35);
   --shadow-strong: rgba(0, 0, 0, 0.55);
@@ -444,6 +456,58 @@ h3 {
 :root[data-theme="dark"] .theme-toggle .icon-moon {
   display: none;
 }
+
+/* ---------- Sky backdrop (gradient, glow, drifting clouds) ---------- */
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 34%, var(--bg) 72%);
+  transition: background 0.35s ease;
+}
+
+/* Soft sunlight (light mode) / moonlight (dark mode) in the top-right corner */
+.sky-glow {
+  position: absolute;
+  top: -22vmin;
+  right: -12vmin;
+  width: 70vmin;
+  height: 70vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--sky-glow) 0%, transparent 65%);
+}
+
+/* Each cloud is a few overlapping soft ellipses */
+.cloud {
+  position: absolute;
+  left: 0;
+  width: var(--w, 320px);
+  height: calc(var(--w, 320px) * 0.42);
+  opacity: var(--o, 1);
+  background:
+    radial-gradient(ellipse 26% 46% at 27% 62%, var(--cloud) 35%, transparent 72%),
+    radial-gradient(ellipse 25% 56% at 47% 44%, var(--cloud) 35%, transparent 72%),
+    radial-gradient(ellipse 22% 44% at 67% 57%, var(--cloud) 35%, transparent 72%),
+    radial-gradient(ellipse 46% 30% at 50% 72%, var(--cloud) 42%, transparent 76%);
+  animation: cloud-drift var(--dur, 160s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform;
+}
+
+@keyframes cloud-drift {
+  from { transform: translateX(-45vw); }
+  to   { transform: translateX(110vw); }
+}
+
+.cloud.c1 { top: 7%;  --w: 380px; --dur: 170s; --delay: -40s; }
+.cloud.c2 { top: 19%; --w: 260px; --dur: 140s; --delay: -95s; --o: 0.85; }
+.cloud.c3 { top: 3%;  --w: 220px; --dur: 125s; --delay: -10s; --o: 0.75; }
+.cloud.c4 { top: 30%; --w: 330px; --dur: 190s; --delay: -130s; --o: 0.6; }
+.cloud.c5 { top: 13%; --w: 300px; --dur: 155s; --delay: -70s; --o: 0.9; }
+.cloud.c6 { top: 44%; --w: 280px; --dur: 210s; --delay: -160s; --o: 0.45; }
 
 /* ---------- Background simulation ---------- */
 
@@ -2327,6 +2391,10 @@ html.paged main > section.news-section {
     bottom: 16px;
   }
 
+  .sky .cloud { --w: 200px; }
+  .cloud.c4,
+  .cloud.c6 { display: none; }
+
 
   .container {
     padding: 0 22px;
@@ -2424,6 +2492,7 @@ html.paged main > section.news-section {
   .scroll-progress,
   .back-to-top,
   .quote-band,
+  .sky,
   .bg-sim,
   .skip-link {
     display: none !important;
@@ -2461,6 +2530,14 @@ html.paged main > section.news-section {
   html {
     scroll-behavior: auto;
   }
+
+  /* clouds stay still, spread across the sky */
+  .cloud.c1 { left: 6%; }
+  .cloud.c2 { left: 58%; }
+  .cloud.c3 { left: 34%; }
+  .cloud.c4 { left: 74%; }
+  .cloud.c5 { left: 82%; }
+  .cloud.c6 { left: 18%; }
 
   *,
   *::before,
