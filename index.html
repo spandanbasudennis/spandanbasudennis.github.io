@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
   <!-- "?v=" makes browsers load the newest style.css after an update; change the number whenever style.css changes -->
-  <link rel="stylesheet" href="style.css?v=20261224-sky">
+  <link rel="stylesheet" href="style.css?v=20261225-sky">
 
   <!-- Apply saved / system theme before the page paints (prevents a flash) -->
   <script>
@@ -33,6 +33,17 @@
 <body>
 
   <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Sky backdrop: soft sky gradient, a sun / moon glow and slowly drifting clouds (decorative) -->
+  <div class="sky" aria-hidden="true">
+    <span class="sky-glow"></span>
+    <span class="cloud c1"></span>
+    <span class="cloud c2"></span>
+    <span class="cloud c3"></span>
+    <span class="cloud c4"></span>
+    <span class="cloud c5"></span>
+    <span class="cloud c6"></span>
+  </div>
 
   <!-- Background simulation canvas (decorative, drawn by the script near the bottom) -->
   <canvas class="bg-sim" id="bg-sim" aria-hidden="true"></canvas>
